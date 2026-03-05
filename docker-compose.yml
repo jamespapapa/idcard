@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kid-ocr-backend
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+      - SQLITE_PATH=/app/data/poc_logs.db
+      - RAW_IMAGE_DIR=/app/data/raw_images
+      - DEBUG_IMAGE_DIR=/app/data/debug_images
+      - EVAL_DIR=/app/data/eval
+    volumes:
+      - ./backend/data:/app/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kid-ocr-frontend
+    env_file:
+      - .env
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
